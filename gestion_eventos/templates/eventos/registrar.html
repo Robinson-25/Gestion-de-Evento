@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% block title %}Registrarse · EventFlow{% endblock %}
+
+{% block content %}
+<div class="page">
+    <div style="max-width:600px;margin:0 auto">
+        <a href="{% url 'eventos:lista' %}" class="btn btn-secondary btn-sm" style="margin-bottom:2rem">← Volver</a>
+    </div>
+    <div class="form-card fade-up">
+        <div class="form-title">🎟 Registro en Evento</div>
+        <div class="form-subtitle">Selecciona el evento y el usuario para crear un nuevo registro.</div>
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                <label>Evento *</label>
+                <select name="evento" required>
+                    <option value="">— Selecciona un evento —</option>
+                    {% for evento in eventos %}
+                    <option value="{{ evento.pk }}" {% if form.evento.value|stringformat:"s" == evento.pk|stringformat:"s" %}selected{% endif %}>
+                        {{ evento.nombre }} · {{ evento.fecha|date:"d/m/Y" }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Usuario / Participante *</label>
+                <select name="usuario" required>
+                    <option value="">— Selecciona un usuario —</option>
+                    {% for usuario in usuarios %}
+                    <option value="{{ usuario.pk }}" {% if form.usuario.value|stringformat:"s" == usuario.pk|stringformat:"s" %}selected{% endif %}>
+                        {{ usuario.nombre }} {{ usuario.apellido }} — {{ usuario.email }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Estado del registro</label>
+                <select name="estado">
+                    <option value="pendiente">⏳ Pendiente</option>
+                    <option value="confirmado">✓ Confirmado</option>
+                    <option value="cancelado">✗ Cancelado</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Notas (opcional)</label>
+                <textarea name="notas" placeholder="Información adicional sobre este registro...">{{ form.notas.value|default:'' }}</textarea>
+            </div>
+
+            <div style="display:flex;gap:10px;margin-top:1.5rem">
+                <button type="submit" class="btn btn-primary" style="flex:1">Registrar →</button>
+                <a href="{% url 'eventos:lista' %}" class="btn btn-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- REGISTROS RECIENTES -->
+    {% if registros_recientes %}
+    <div style="max-width:600px;margin:2rem auto 0">
+        <h3 style="font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:1rem">Registros recientes</h3>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden">
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Usuario</th><th>Evento</th><th>Estado</th><th>Acciones</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for reg in registros_recientes %}
+                        <tr>
+                            <td><strong>{{ reg.usuario.nombre }} {{ reg.usuario.apellido }}</strong></td>
+                            <td style="color:var(--text-muted)">{{ reg.evento.nombre }}</td>
+                            <td>
+                                {% if reg.estado == 'confirmado' %}
+                                    <span class="badge badge-green">✓ Confirmado</span>
+                                {% elif reg.estado == 'pendiente' %}
+                                    <span class="badge badge-purple">⏳ Pendiente</span>
+                                {% else %}
+                                    <span class="badge badge-red">✗ Cancelado</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{% url 'eventos:editar_registro' reg.pk %}" class="btn btn-secondary btn-sm">Editar</a>
+                                <a href="{% url 'eventos:eliminar_registro' reg.pk %}" class="btn btn-danger btn-sm">Quitar</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

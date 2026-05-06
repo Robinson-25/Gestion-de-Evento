@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}EventFlow{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f4f6fb;
+            --surface: #ffffff;
+            --surface2: #eef1f8;
+            --border: #dde2ef;
+            --accent: #4f46e5;
+            --accent2: #e8445a;
+            --accent3: #10b981;
+            --text: #1a1d2e;
+            --text-muted: #6b7280;
+            --text-dim: #9ca3af;
+            --radius: 14px;
+            --radius-sm: 8px;
+            --shadow: 0 4px 24px rgba(79,70,229,0.10);
+        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* ── NAV ── */
+        nav {
+            position: sticky; top: 0; z-index: 100;
+            background: rgba(255,255,255,0.92);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            padding: 0 2rem;
+            box-shadow: 0 1px 12px rgba(79,70,229,0.07);
+        }
+        .nav-inner {
+            max-width: 1200px; margin: 0 auto;
+            display: flex; align-items: center; justify-content: space-between;
+            height: 64px;
+        }
+        .nav-brand {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800; font-size: 1.35rem;
+            color: var(--text);
+            text-decoration: none;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .nav-brand span.dot {
+            width: 10px; height: 10px; border-radius: 50%;
+            background: var(--accent); display: inline-block;
+            box-shadow: 0 0 12px var(--accent);
+        }
+        .nav-links { display: flex; align-items: center; gap: 6px; }
+        .nav-links a {
+            color: var(--text-muted); text-decoration: none;
+            font-size: 0.9rem; font-weight: 500;
+            padding: 8px 14px; border-radius: var(--radius-sm);
+            transition: all .2s;
+        }
+        .nav-links a:hover { color: var(--text); background: var(--surface2); }
+        .nav-links a.btn-primary {
+            background: var(--accent); color: #fff;
+            padding: 8px 18px;
+        }
+        .nav-links a.btn-primary:hover { background: #5a52e0; }
+
+        /* ── LAYOUT ── */
+        .page { max-width: 1200px; margin: 0 auto; padding: 3rem 2rem; }
+
+        /* ── HERO ── */
+        .hero {
+            text-align: center; padding: 5rem 2rem 4rem;
+            position: relative; overflow: hidden;
+        }
+        .hero::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(79,70,229,.10) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        .hero-tag {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: var(--surface2); border: 1px solid var(--border);
+            border-radius: 999px; padding: 6px 16px;
+            font-size: 0.8rem; color: var(--text-muted);
+            margin-bottom: 1.5rem; letter-spacing: .04em; text-transform: uppercase;
+        }
+        .hero-tag .pulse {
+            width: 8px; height: 8px; border-radius: 50%;
+            background: var(--accent3);
+            box-shadow: 0 0 8px var(--accent3);
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.3)} }
+        .hero h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            font-weight: 800; line-height: 1.1;
+            margin-bottom: 1rem;
+        }
+        .hero h1 em { font-style: normal; color: var(--accent); }
+        .hero p { color: var(--text-muted); font-size: 1.15rem; max-width: 480px; margin: 0 auto 2.5rem; }
+
+        /* ── CARDS ── */
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem; }
+        .card {
+            background: linear-gradient(145deg, #ffffff 0%, #f5f3ff 100%);
+            border: 1.5px solid #c7d2fe;
+            border-radius: var(--radius);
+            padding: 1.75rem;
+            transition: border-color .25s, transform .25s, box-shadow .25s;
+            cursor: pointer; text-decoration: none; color: inherit; display: block;
+            box-shadow: 0 2px 16px rgba(79,70,229,0.08);
+        }
+        .card:hover {
+            border-color: var(--accent);
+            transform: translateY(-4px);
+            box-shadow: 0 8px 32px rgba(79,70,229,0.18);
+        }
+        .card-tag {
+            font-size: 0.78rem; text-transform: uppercase; letter-spacing: .08em;
+            color: #fff; font-weight: 700; margin-bottom: 0.75rem;
+            background: var(--accent); display: inline-block;
+            padding: 3px 12px; border-radius: 999px;
+        }
+        .card h3 { font-family: 'Syne', sans-serif; font-size: 1.25rem; font-weight: 800; margin-bottom: 0.4rem; color: #1a1d2e; }
+        .card p { color: #4b5563; font-size: 0.9rem; margin-bottom: 1.25rem; }
+        .card-meta { display: flex; flex-direction: column; gap: 6px; padding-top: 1rem; border-top: 1.5px solid #e0e7ff; }
+        .card-meta-item { display: flex; align-items: center; gap: 8px; font-size: 0.875rem; color: #374151; }
+        .card-meta-item strong { color: #1a1d2e; font-weight: 700; }
+        .card-actions { display: flex; gap: 8px; margin-top: 1.25rem; }
+
+        /* ── BUTTONS ── */
+        .btn {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 9px 20px; border-radius: var(--radius-sm);
+            font-size: 0.875rem; font-weight: 500; font-family: inherit;
+            cursor: pointer; border: none; text-decoration: none;
+            transition: all .2s;
+        }
+        .btn-primary { background: var(--accent); color: #fff; }
+        .btn-primary:hover { background: #5a52e0; transform: translateY(-1px); }
+        .btn-secondary { background: var(--surface); color: var(--text); border: 1.5px solid var(--border); box-shadow: 0 1px 4px rgba(0,0,0,0.07); font-weight: 600; }
+        .btn-secondary:hover { border-color: var(--accent); color: var(--accent); background: rgba(79,70,229,0.05); }
+        .btn-danger { background: rgba(255,101,132,.12); color: var(--accent2); border: 1px solid rgba(255,101,132,.2); }
+        .btn-danger:hover { background: rgba(255,101,132,.2); }
+        .btn-success { background: rgba(67,233,123,.12); color: var(--accent3); border: 1px solid rgba(67,233,123,.2); }
+        .btn-success:hover { background: rgba(67,233,123,.2); }
+        .btn-sm { padding: 6px 14px; font-size: 0.8rem; }
+
+        /* ── FORMS ── */
+        .form-card {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 2.5rem;
+            max-width: 600px; margin: 0 auto;
+        }
+        .form-title { font-family: 'Syne', sans-serif; font-size: 1.6rem; font-weight: 700; margin-bottom: 0.4rem; }
+        .form-subtitle { color: var(--text-muted); margin-bottom: 2rem; font-size: 0.9rem; }
+        .form-group { margin-bottom: 1.25rem; }
+        .form-group label { display: block; font-size: 0.85rem; font-weight: 500; margin-bottom: 6px; color: var(--text-muted); }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%; background: var(--surface2); border: 1px solid var(--border);
+            border-radius: var(--radius-sm); padding: 10px 14px;
+            color: var(--text); font-family: inherit; font-size: 0.9rem;
+            transition: border-color .2s;
+            outline: none;
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            border-color: var(--accent); box-shadow: 0 0 0 3px rgba(108,99,255,.15);
+        }
+        .form-group textarea { resize: vertical; min-height: 100px; }
+        .form-group select option { background: var(--surface2); }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+        /* ── ALERTS / MESSAGES ── */
+        .messages { list-style: none; margin-bottom: 1.5rem; display: flex; flex-direction: column; gap: 8px; }
+        .messages li {
+            padding: 12px 16px; border-radius: var(--radius-sm);
+            font-size: 0.875rem; font-weight: 500;
+        }
+        .messages .success { background: rgba(67,233,123,.12); border: 1px solid rgba(67,233,123,.2); color: var(--accent3); }
+        .messages .error, .messages .danger { background: rgba(255,101,132,.12); border: 1px solid rgba(255,101,132,.2); color: var(--accent2); }
+        .messages .info { background: rgba(108,99,255,.12); border: 1px solid rgba(108,99,255,.2); color: var(--accent); }
+
+        /* ── STATS ── */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 3rem; }
+        .stat-card {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 1.5rem;
+        }
+        .stat-value { font-family: 'Syne', sans-serif; font-size: 3rem; font-weight: 800; line-height: 1; }
+        .stat-label { color: var(--text-muted); font-size: 0.85rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; margin-top: 8px; }
+        .stat-card { box-shadow: 0 2px 12px rgba(79,70,229,0.08); }
+
+        /* ── TABLE ── */
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--text-dim); padding: 10px 16px; text-align: left; border-bottom: 1px solid var(--border); }
+        td { padding: 14px 16px; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+        tr:last-child td { border-bottom: none; }
+        tbody tr { transition: background .15s; }
+        tbody tr:hover { background: var(--surface2); }
+
+        /* ── BADGE ── */
+        .badge {
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: 3px 10px; border-radius: 999px;
+            font-size: 0.75rem; font-weight: 600;
+        }
+        .badge-purple { background: rgba(108,99,255,.15); color: var(--accent); border: 1px solid rgba(108,99,255,.2); }
+        .badge-green { background: rgba(67,233,123,.15); color: var(--accent3); border: 1px solid rgba(67,233,123,.2); }
+        .badge-red { background: rgba(255,101,132,.15); color: var(--accent2); border: 1px solid rgba(255,101,132,.2); }
+
+        /* ── SECTION HEADER ── */
+        .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem; }
+        .section-header h2 { font-family: 'Syne', sans-serif; font-size: 1.6rem; font-weight: 800; color: #1a1d2e; }
+        .section-header .btn { font-size: 1rem; padding: 12px 24px; font-weight: 700; border: 2px solid var(--accent); color: var(--accent); background: rgba(79,70,229,0.07); border-radius: 999px; }
+
+        /* ── EMPTY STATE ── */
+        .empty {
+            text-align: center; padding: 4rem 2rem;
+            color: var(--text-muted); font-size: 0.95rem;
+        }
+        .empty-icon { font-size: 3rem; margin-bottom: 1rem; }
+
+        /* ── DETAIL PAGE ── */
+        .detail-header {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 2.5rem; margin-bottom: 2rem;
+            position: relative; overflow: hidden;
+        }
+        .detail-header::before {
+            content: '';
+            position: absolute; top: 0; left: 0; right: 0; height: 3px;
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+        }
+        .detail-header h1 { font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800; margin-bottom: 0.5rem; }
+        .detail-meta { display: flex; flex-wrap: wrap; gap: 1.5rem; color: var(--text-muted); font-size: 0.9rem; margin-top: 1rem; }
+
+        /* ── FOOTER ── */
+        footer {
+            border-top: 1px solid var(--border); padding: 2rem;
+            text-align: center; color: var(--text-dim); font-size: 0.8rem; margin-top: 4rem;
+        }
+
+        /* ── ANIMATIONS ── */
+        @keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:none; } }
+        .fade-up { animation: fadeUp .5s ease both; }
+        .delay-1 { animation-delay: .1s; }
+        .delay-2 { animation-delay: .2s; }
+        .delay-3 { animation-delay: .3s; }
+
+        /* ── ICON HELPER ── */
+        .ico { font-style: normal; }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<nav>
+    <div class="nav-inner">
+        <a class="nav-brand" href="{% url 'eventos:lista' %}">
+            <span class="dot"></span> EventFlow
+        </a>
+        <div class="nav-links">
+            <a href="{% url 'eventos:lista' %}">Eventos</a>
+            <a href="{% url 'eventos:crear' %}">+ Crear</a>
+            <a href="{% url 'eventos:registrar' %}" class="btn-primary">Registrarse</a>
+        </div>
+    </div>
+</nav>
+
+<main>
+    {% if messages %}
+    <div class="page" style="padding-bottom:0">
+        <ul class="messages">
+            {% for message in messages %}
+            <li class="{{ message.tags }}">{{ message }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+</main>
+
+<footer>
+    EventFlow © 2026 · Sistema de Gestión de Eventos
+</footer>
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>

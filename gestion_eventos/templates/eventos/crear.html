@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}Crear Evento · EventFlow{% endblock %}
+
+{% block content %}
+<div class="page">
+    <div style="max-width:600px;margin:0 auto">
+        <a href="{% url 'eventos:lista' %}" class="btn btn-secondary btn-sm" style="margin-bottom:2rem">← Volver</a>
+    </div>
+    <div class="form-card fade-up">
+        <div class="form-title">✨ Nuevo Evento</div>
+        <div class="form-subtitle">Completa los datos para publicar tu evento en la plataforma.</div>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label>Nombre del evento *</label>
+                <input type="text" name="nombre" value="{{ form.nombre.value|default:'' }}" placeholder="Ej: Hackathon 2026" required>
+                {% if form.nombre.errors %}<div style="color:var(--accent2);font-size:.8rem;margin-top:4px">{{ form.nombre.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div class="form-group">
+                <label>Descripción</label>
+                <textarea name="descripcion" placeholder="Describe el evento, qué actividades habrá, a quién va dirigido...">{{ form.descripcion.value|default:'' }}</textarea>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Fecha y hora *</label>
+                    <input type="datetime-local" name="fecha" value="{{ form.fecha.value|default:'' }}" required>
+                </div>
+                <div class="form-group">
+                    <label>Categoría</label>
+                    <select name="categoria">
+                        <option value="">Sin categoría</option>
+                        <option value="Tecnología" {% if form.categoria.value == "Tecnología" %}selected{% endif %}>Tecnología</option>
+                        <option value="Arte" {% if form.categoria.value == "Arte" %}selected{% endif %}>Arte</option>
+                        <option value="Negocios" {% if form.categoria.value == "Negocios" %}selected{% endif %}>Negocios</option>
+                        <option value="Educación" {% if form.categoria.value == "Educación" %}selected{% endif %}>Educación</option>
+                        <option value="Deporte" {% if form.categoria.value == "Deporte" %}selected{% endif %}>Deporte</option>
+                        <option value="Otro" {% if form.categoria.value == "Otro" %}selected{% endif %}>Otro</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Lugar / Ubicación</label>
+                    <input type="text" name="lugar" value="{{ form.lugar.value|default:'' }}" placeholder="Ej: Auditorio Principal">
+                </div>
+                <div class="form-group">
+                    <label>Capacidad máxima</label>
+                    <input type="number" name="capacidad_maxima" value="{{ form.capacidad_maxima.value|default:'' }}" placeholder="Ej: 100" min="1">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Organizador *</label>
+                <select name="organizador" required>
+                    <option value="">— Selecciona un organizador —</option>
+                    {% for usuario in usuarios %}
+                    <option value="{{ usuario.pk }}" {% if form.organizador.value|stringformat:"s" == usuario.pk|stringformat:"s" %}selected{% endif %}>
+                        {{ usuario.nombre }} {{ usuario.apellido }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div style="display:flex;gap:10px;margin-top:1.5rem">
+                <button type="submit" class="btn btn-primary" style="flex:1">Crear evento →</button>
+                <a href="{% url 'eventos:lista' %}" class="btn btn-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

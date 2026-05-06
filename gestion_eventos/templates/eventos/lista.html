@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block title %}Eventos · EventFlow{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <div class="hero-tag">
+        <span class="pulse"></span> Sistema en vivo
+    </div>
+    <h1>Gestión de <em>Eventos</em></h1>
+    <p>Crea, administra y participa en eventos en tiempo real desde un solo lugar.</p>
+    <a href="{% url 'eventos:crear' %}" class="btn btn-primary">+ Crear nuevo evento</a>
+</div>
+
+<div class="page">
+
+    <!-- STATS -->
+    <div class="stats-grid fade-up">
+        <div class="stat-card">
+            <div class="stat-value" style="color:var(--accent)">{{ stats.total }}</div>
+            <div class="stat-label">Eventos totales</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" style="color:var(--accent3)">{{ stats.este_mes }}</div>
+            <div class="stat-label">Este mes</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" style="color:var(--accent2)">{{ stats.registros }}</div>
+            <div class="stat-label">Registros activos</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" style="color:#f0c040">{{ stats.usuarios }}</div>
+            <div class="stat-label">Participantes</div>
+        </div>
+    </div>
+
+    <!-- EVENTOS -->
+    <div class="section-header fade-up delay-1">
+        <h2>Todos los eventos</h2>
+        <a href="{% url 'eventos:consultas' %}" class="btn btn-secondary btn-sm">📊 Consultas avanzadas</a>
+    </div>
+
+    {% if eventos %}
+    <div class="grid fade-up delay-2">
+        {% for evento in eventos %}
+        <div class="card" onclick="window.location='{% url 'eventos:detalle' evento.pk %}'">
+            <div class="card-tag">{{ evento.categoria|default:"Evento" }}</div>
+            <h3>{{ evento.nombre }}</h3>
+            <p>{{ evento.descripcion|truncatechars:80 }}</p>
+            <div class="card-meta">
+                <div class="card-meta-item">
+                    📅 <strong>{{ evento.fecha|date:"d M Y, H:i" }}</strong>
+                </div>
+                <div class="card-meta-item">
+                    👤 Organizado por <strong>{{ evento.organizador }}</strong>
+                </div>
+                <div class="card-meta-item">
+                    👥 <strong>{{ evento.registroevento_set.count }}</strong> participantes
+                </div>
+                {% if evento.capacidad_maxima %}
+                <div class="card-meta-item">
+                    🎟 Capacidad: <strong>{{ evento.capacidad_maxima }}</strong>
+                </div>
+                {% endif %}
+            </div>
+            <div class="card-actions">
+                <a href="{% url 'eventos:detalle' evento.pk %}" class="btn btn-secondary btn-sm" onclick="event.stopPropagation()">Ver detalles</a>
+                <a href="{% url 'eventos:editar' evento.pk %}" class="btn btn-secondary btn-sm" onclick="event.stopPropagation()">✏️ Editar</a>
+                <a href="{% url 'eventos:eliminar' evento.pk %}" class="btn btn-danger btn-sm" onclick="event.stopPropagation()">🗑 Eliminar</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty fade-up delay-2">
+        <div class="empty-icon">🎪</div>
+        <p>No hay eventos aún.</p>
+        <a href="{% url 'eventos:crear' %}" class="btn btn-primary" style="margin-top:1rem">Crear el primero</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+{% block title %}{{ evento.nombre }} · EventFlow{% endblock %}
+
+{% block content %}
+<div class="page">
+    <a href="{% url 'eventos:lista' %}" class="btn btn-secondary btn-sm" style="margin-bottom:2rem">← Todos los eventos</a>
+
+    <!-- HEADER DEL EVENTO -->
+    <div class="detail-header fade-up">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:1rem">
+            <div>
+                {% if evento.categoria %}
+                <div class="badge badge-purple" style="margin-bottom:.75rem">{{ evento.categoria }}</div>
+                {% endif %}
+                <h1>{{ evento.nombre }}</h1>
+                <p style="color:var(--text-muted);margin-top:.5rem;max-width:580px">{{ evento.descripcion }}</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-shrink:0">
+                <a href="{% url 'eventos:editar' evento.pk %}" class="btn btn-secondary btn-sm">✏️ Editar</a>
+                <a href="{% url 'eventos:eliminar' evento.pk %}" class="btn btn-danger btn-sm">🗑 Eliminar</a>
+            </div>
+        </div>
+        <div class="detail-meta">
+            <span>📅 {{ evento.fecha|date:"d \d\e F \d\e Y, H:i" }}</span>
+            {% if evento.lugar %}<span>📍 {{ evento.lugar }}</span>{% endif %}
+            <span>👤 Organizado por <strong style="color:var(--text)">{{ evento.organizador }}</strong></span>
+            <span>👥 <strong style="color:var(--text)">{{ registros.count }}</strong> participante{{ registros.count|pluralize }}</span>
+            {% if evento.capacidad_maxima %}
+            <span>🎟 Capacidad: <strong style="color:var(--text)">{{ evento.capacidad_maxima }}</strong></span>
+            {% endif %}
+        </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 340px;gap:2rem;align-items:start" class="fade-up delay-1">
+
+        <!-- PARTICIPANTES -->
+        <div>
+            <div class="section-header">
+                <h2>Participantes registrados</h2>
+                <span class="badge badge-green">{{ registros.count }} registros</span>
+            </div>
+
+            {% if registros %}
+            <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden">
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Participante</th>
+                                <th>Email</th>
+                                <th>Fecha registro</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for reg in registros %}
+                            <tr>
+                                <td><strong>{{ reg.usuario.nombre }} {{ reg.usuario.apellido }}</strong></td>
+                                <td style="color:var(--text-muted)">{{ reg.usuario.email }}</td>
+                                <td style="color:var(--text-muted)">{{ reg.fecha_registro|date:"d/m/Y" }}</td>
+                                <td>
+                                    {% if reg.estado == 'confirmado' %}
+                                        <span class="badge badge-green">✓ Confirmado</span>
+                                    {% elif reg.estado == 'pendiente' %}
+                                        <span class="badge badge-purple">⏳ Pendiente</span>
+                                    {% else %}
+                                        <span class="badge badge-red">✗ Cancelado</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{% url 'eventos:eliminar_registro' reg.pk %}" class="btn btn-danger btn-sm">Quitar</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% else %}
+            <div class="empty" style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius)">
+                <div class="empty-icon">👤</div>
+                <p>Aún no hay participantes registrados.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- PANEL LATERAL -->
+        <div style="display:flex;flex-direction:column;gap:1.5rem">
+            <!-- REGISTRARSE EN ESTE EVENTO -->
+            <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.75rem">
+                <h3 style="font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:1rem">Registrar participante</h3>
+                <form method="post" action="{% url 'eventos:registrar_en_evento' evento.pk %}">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label>Seleccionar usuario</label>
+                        <select name="usuario" required>
+                            <option value="">— Usuario —</option>
+                            {% for usuario in usuarios_disponibles %}
+                            <option value="{{ usuario.pk }}">{{ usuario.nombre }} {{ usuario.apellido }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Estado inicial</label>
+                        <select name="estado">
+                            <option value="pendiente">Pendiente</option>
+                            <option value="confirmado">Confirmado</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-success" style="width:100%">✓ Registrar</button>
+                </form>
+            </div>
+
+            <!-- INFO RAPIDA -->
+            <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.75rem">
+                <h3 style="font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;margin-bottom:1rem;color:var(--text-muted)">RESUMEN</h3>
+                <div style="display:flex;flex-direction:column;gap:12px">
+                    <div style="display:flex;justify-content:space-between;font-size:.875rem">
+                        <span style="color:var(--text-muted)">Confirmados</span>
+                        <strong style="color:var(--accent3)">{{ registros_confirmados }}</strong>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;font-size:.875rem">
+                        <span style="color:var(--text-muted)">Pendientes</span>
+                        <strong style="color:var(--accent)">{{ registros_pendientes }}</strong>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;font-size:.875rem">
+                        <span style="color:var(--text-muted)">Cancelados</span>
+                        <strong style="color:var(--accent2)">{{ registros_cancelados }}</strong>
+                    </div>
+                    {% if evento.capacidad_maxima %}
+                    <div style="display:flex;justify-content:space-between;font-size:.875rem;border-top:1px solid var(--border);padding-top:12px">
+                        <span style="color:var(--text-muted)">Disponibles</span>
+                        <strong>{{ evento.capacidad_maxima|add:"-"|add:registros.count }}</strong>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

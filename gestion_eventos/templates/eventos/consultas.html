@@ -1,0 +1,198 @@
+{% extends 'base.html' %}
+{% block title %}Consultas Avanzadas · EventFlow{% endblock %}
+
+{% block content %}
+<div class="page">
+    <div class="section-header fade-up">
+        <div>
+            <h2>📊 Consultas Avanzadas</h2>
+            <p style="color:var(--text-muted);font-size:.9rem;margin-top:4px">Análisis y estadísticas del sistema de eventos.</p>
+        </div>
+        <a href="{% url 'eventos:lista' %}" class="btn btn-secondary btn-sm">← Volver</a>
+    </div>
+
+    <!-- STATS GENERALES -->
+    <div class="stats-grid fade-up delay-1">
+        <div class="stat-card">
+            <div class="stat-value" style="color:var(--accent)">{{ stats.total_eventos }}</div>
+            <div class="stat-label">Eventos totales</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" style="color:var(--accent3)">{{ stats.eventos_este_mes }}</div>
+            <div class="stat-label">Eventos este mes</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" style="color:var(--accent2)">{{ stats.total_registros }}</div>
+            <div class="stat-label">Registros totales</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" style="color:#f0c040">{{ stats.total_usuarios }}</div>
+            <div class="stat-label">Usuarios activos</div>
+        </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-top:1rem" class="fade-up delay-2">
+
+        <!-- EVENTOS CON MÁS PARTICIPANTES -->
+        <div>
+            <h3 style="font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:1rem">
+                🏆 Eventos más populares
+            </h3>
+            <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden">
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>#</th><th>Evento</th><th>Participantes</th></tr></thead>
+                        <tbody>
+                            {% for evento in eventos_populares %}
+                            <tr>
+                                <td style="color:var(--text-dim)">{{ forloop.counter }}</td>
+                                <td>
+                                    <a href="{% url 'eventos:detalle' evento.pk %}" style="color:var(--text);text-decoration:none;font-weight:500">
+                                        {{ evento.nombre }}
+                                    </a>
+                                    <div style="font-size:.75rem;color:var(--text-dim)">{{ evento.fecha|date:"d/m/Y" }}</div>
+                                </td>
+                                <td>
+                                    <span class="badge badge-purple">{{ evento.num_registros }}</span>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="3" style="color:var(--text-muted);text-align:center;padding:2rem">Sin datos</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- USUARIOS MÁS ACTIVOS -->
+        <div>
+            <h3 style="font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:1rem">
+                🌟 Usuarios más activos
+            </h3>
+            <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden">
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>#</th><th>Usuario</th><th>Eventos</th></tr></thead>
+                        <tbody>
+                            {% for usuario in usuarios_activos %}
+                            <tr>
+                                <td style="color:var(--text-dim)">{{ forloop.counter }}</td>
+                                <td>
+                                    <div style="font-weight:500">{{ usuario.nombre }} {{ usuario.apellido }}</div>
+                                    <div style="font-size:.75rem;color:var(--text-dim)">{{ usuario.email }}</div>
+                                </td>
+                                <td>
+                                    <span class="badge badge-green">{{ usuario.num_eventos }}</span>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="3" style="color:var(--text-muted);text-align:center;padding:2rem">Sin datos</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- EVENTOS POR ORGANIZADOR -->
+        <div>
+            <h3 style="font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:1rem">
+                📋 Eventos por organizador
+            </h3>
+            <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden">
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Organizador</th><th>N° eventos</th></tr></thead>
+                        <tbody>
+                            {% for org in eventos_por_organizador %}
+                            <tr>
+                                <td><strong>{{ org.organizador__nombre }} {{ org.organizador__apellido }}</strong></td>
+                                <td><span class="badge badge-purple">{{ org.total }}</span></td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="2" style="color:var(--text-muted);text-align:center;padding:2rem">Sin datos</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- PRÓXIMOS EVENTOS -->
+        <div>
+            <h3 style="font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:1rem">
+                📅 Próximos eventos
+            </h3>
+            <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden">
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Evento</th><th>Fecha</th><th>Lugar</th></tr></thead>
+                        <tbody>
+                            {% for evento in proximos_eventos %}
+                            <tr>
+                                <td>
+                                    <a href="{% url 'eventos:detalle' evento.pk %}" style="color:var(--text);text-decoration:none;font-weight:500">
+                                        {{ evento.nombre }}
+                                    </a>
+                                </td>
+                                <td style="color:var(--text-muted);font-size:.85rem">{{ evento.fecha|date:"d/m/Y H:i" }}</td>
+                                <td style="color:var(--text-muted);font-size:.85rem">{{ evento.lugar|default:"—" }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="3" style="color:var(--text-muted);text-align:center;padding:2rem">Sin próximos eventos</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- BÚSQUEDA POR EVENTO ESPECÍFICO -->
+    <div style="margin-top:2.5rem" class="fade-up delay-3">
+        <h3 style="font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:1rem">🔍 Consulta por evento específico</h3>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.75rem">
+            <form method="get" style="display:flex;gap:10px;align-items:flex-end">
+                <div class="form-group" style="flex:1;margin:0">
+                    <label>Seleccionar evento</label>
+                    <select name="evento_id">
+                        <option value="">— Todos los eventos —</option>
+                        {% for evento in todos_eventos %}
+                        <option value="{{ evento.pk }}" {% if evento_seleccionado and evento.pk == evento_seleccionado.pk %}selected{% endif %}>
+                            {{ evento.nombre }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Consultar</button>
+            </form>
+
+            {% if evento_seleccionado %}
+            <div style="margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid var(--border)">
+                <div style="display:flex;flex-wrap:wrap;gap:1.5rem">
+                    <div>
+                        <div style="font-size:2rem;font-family:'Syne',sans-serif;font-weight:800;color:var(--accent)">{{ registros_evento }}</div>
+                        <div style="font-size:.8rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em">Usuarios registrados</div>
+                    </div>
+                    <div>
+                        <div style="font-size:2rem;font-family:'Syne',sans-serif;font-weight:800;color:var(--accent3)">{{ confirmados_evento }}</div>
+                        <div style="font-size:.8rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em">Confirmados</div>
+                    </div>
+                    <div>
+                        <div style="font-size:2rem;font-family:'Syne',sans-serif;font-weight:800;color:var(--accent2)">{{ pendientes_evento }}</div>
+                        <div style="font-size:.8rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em">Pendientes</div>
+                    </div>
+                </div>
+                <p style="margin-top:1rem;color:var(--text-muted);font-size:.875rem">
+                    Evento: <strong style="color:var(--text)">{{ evento_seleccionado.nombre }}</strong> ·
+                    {{ evento_seleccionado.fecha|date:"d/m/Y" }}
+                </p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+{% endblock %}

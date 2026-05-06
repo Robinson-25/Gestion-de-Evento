@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Eliminar · EventFlow{% endblock %}
+
+{% block content %}
+<div class="page">
+    <div style="max-width:480px;margin:4rem auto;text-align:center">
+        <div style="font-size:3.5rem;margin-bottom:1.5rem">⚠️</div>
+        <h2 style="font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;margin-bottom:0.75rem">
+            ¿Eliminar {{ tipo|default:"elemento" }}?
+        </h2>
+        <p style="color:var(--text-muted);margin-bottom:2rem">
+            Esta acción <strong style="color:var(--accent2)">no se puede deshacer</strong>.
+            {% if objeto %}
+            Se eliminará permanentemente <strong style="color:var(--text)">{{ objeto }}</strong>.
+            {% endif %}
+        </p>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;margin-bottom:2rem;text-align:left">
+            {% block objeto_info %}{% endblock %}
+        </div>
+        <form method="post" style="display:flex;gap:10px;justify-content:center">
+            {% csrf_token %}
+            <a href="{{ cancel_url }}" class="btn btn-secondary">Cancelar</a>
+            <button type="submit" class="btn btn-danger">🗑 Sí, eliminar</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
